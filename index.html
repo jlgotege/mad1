@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>iPhone Gallery</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        system-ui, sans-serif;
+    }
+
+    body {
+      background: #050505;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .top-bar {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .top-right {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .screen {
+      flex: 1;
+      padding: 0 16px 80px 16px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .phone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 24px;
+    }
+
+    .phone-card {
+      background: #111;
+      border-radius: 20px;
+      padding: 14px;
+      border: 1px solid #2b2b2b;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .phone-card img {
+      width: 100%;
+      border-radius: 16px;
+      display: block;
+      background: #000;
+    }
+
+    .phone-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .phone-desc {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .primary-button {
+      align-self: flex-start;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #000;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Нижнее меню */
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 0;
+      background: rgba(5, 5, 5, 0.95);
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      z-index: 10;
+    }
+
+    .nav-btn {
+      min-width: 90px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #111;
+      border: 1px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: #e5ff6d;
+      color: #000;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      font-size: 14px;
+    }
+
+    /* DETAIL SCREEN */
+
+    .back-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 12px 0;
+    }
+
+    .back-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid #333;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .detail-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .detail-image {
+      margin: 10px 0 14px 0;
+    }
+
+    .detail-image img {
+      width: 100%;
+      border-radius: 24px;
+      display: block;
+    }
+
+    .detail-text {
+      font-size: 14px;
+      line-height: 1.5;
+      opacity: 0.9;
+      margin-bottom: 18px;
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .input-label {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    /* «Фейковые» поля, чтобы не вызывать клавиатуру */
+    .fake-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #444;
+      background: #111;
+      color: #666;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .fake-input.filled {
+      color: #fff;
+    }
+
+    .detail-readmore {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: none;
+      background: #ffffff;
+      color: #000;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 24px;
+    }
+
+    .detail-readmore.success {
+      background: #27c26b;
+      color: #fff;
+    }
+
+    /* CONFETTI */
+
+    #confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 30;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 14px;
+      opacity: 0.9;
+      border-radius: 2px;
+      animation: confetti-fall 2.4s linear forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+      }
+      100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* BLUR + GREEN GLOW */
+
+    #blur-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(8px);
+      display: none;
+      z-index: 20;
+      box-shadow: 0 0 30px 10px rgba(0,255,120,0.4) inset;
+    }
+
+    #checkmark {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 80px;
+      color: #2bff88;
+      display: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body>
+  <div id="blur-overlay"></div>
+  <div id="checkmark">✓</div>
+  <div id="confetti-container"></div>
+
+  <div class="app">
+
+    <header class="top-bar">
+      <div class="avatar">AS</div>
+      <div class="top-right">
+        <div class="icon-btn">&#128269;</div>
+        <div class="icon-btn">&#128100;</div>
+      </div>
+    </header>
+
+    <!-- MAIN SCREEN -->
+    <main id="screen-main" class="screen active">
+      <section class="phone-list" id="phone-list"></section>
+    </main>
+
+    <!-- DETAIL SCREEN -->
+    <main id="screen-detail" class="screen">
+      <div class="back-row">
+        <button class="back-btn" id="back-btn">&#8592;</button>
+        <div style="font-size:14px; opacity:0.8;">Back</div>
+      </div>
+
+      <div class="detail-title" id="detail-title"></div>
+
+      <div class="detail-image">
+        <img id="detail-image" src="" alt="Selected iPhone" />
+      </div>
+
+      <div class="detail-text" id="detail-text"></div>
+
+      <div class="form">
+        <div>
+          <div class="input-label">Name</div>
+          <div id="name-input" class="fake-input" data-placeholder="Your name">
+            Your name
+          </div>
+        </div>
+        <div>
+          <div class="input-label">Email</div>
+          <div id="email-input" class="fake-input" data-placeholder="your@email.com">
+            your@email.com
+          </div>
+        </div>
+      </div>
+
+      <button id="detail-readmore" class="detail-readmore">Read more</button>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active">
+        <span class="nav-icon">&#8962;</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn">
+        <span class="nav-icon">&#128722;</span>
+        <span>Cart</span>
+      </button>
+      <button class="nav-btn">
+        <span class="nav-icon">&#9776;</span>
+        <span>Menu</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const phones = [
+      {
+        name: "iPhone 14 – Cosmic Orange",
+        short: "Warm accent for bold ideas.",
+        long: "A bright orange finish that stands out in any presentation.",
+        image: "https://i.ibb.co/NgshjbSr/Cosmic-Orange-420x420-png.webp"
+      },
+      {
+        name: "iPhone 14 – Deep Blue",
+        short: "Calm, deep and minimal.",
+        long: "Deep blue color perfect for clean layouts.",
+        image: "https://i.ibb.co/SpRNZ0M/deep-Blue-4-420x420-png.webp"
+      },
+      {
+        name: "iPhone 14 – Light Gold",
+        short: "Elegant and soft highlights.",
+        long: "Light gold tone adds a premium feeling.",
+        image: "https://i.ibb.co/nsdhmHPz/Light-Gold-1-420x420-png.webp"
+      }
+    ];
+
+    const phoneListEl = document.getElementById("phone-list");
+    const screenMain = document.getElementById("screen-main");
+    const screenDetail = document.getElementById("screen-detail");
+    const detailTitle = document.getElementById("detail-title");
+    const detailImage = document.getElementById("detail-image");
+    const detailText = document.getElementById("detail-text");
+    const detailReadMoreBtn = document.getElementById("detail-readmore");
+    const backBtn = document.getElementById("back-btn");
+
+    const nameField = document.getElementById("name-input");
+    const emailField = document.getElementById("email-input");
+
+    const blurOverlay = document.getElementById("blur-overlay");
+    const checkmark = document.getElementById("checkmark");
+    const confettiContainer = document.getElementById("confetti-container");
+
+    let currentPhoneIndex = 0;
+
+    // Список телефонов
+    phones.forEach((p, index) => {
+      const card = document.createElement("article");
+      card.className = "phone-card";
+
+      card.innerHTML = `
+        <img src="${p.image}" />
+        <div class="phone-title">${p.name}</div>
+        <div class="phone-desc">${p.short}</div>
+        <button class="primary-button">Read more</button>
+      `;
+
+      card.addEventListener("click", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        openDetail(index);
+      });
+
+      card.querySelector("button").addEventListener("click", (e) => {
+        e.stopPropagation();
+        openDetail(index);
+      });
+
+      phoneListEl.appendChild(card);
+    });
+
+    function openDetail(i) {
+      currentPhoneIndex = i;
+      const p = phones[i];
+
+      detailTitle.textContent = p.name;
+      detailImage.src = p.image;
+      detailText.textContent = p.long;
+
+      resetFakeInput(nameField);
+      resetFakeInput(emailField);
+
+      detailReadMoreBtn.textContent = "Read more";
+      detailReadMoreBtn.classList.remove("success");
+
+      screenMain.classList.remove("active");
+      screenDetail.classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    backBtn.addEventListener("click", () => {
+      screenDetail.classList.remove("active");
+      screenMain.classList.add("active");
+    });
+
+    // Функции для фейковых полей
+    function fillStars(field) {
+      field.textContent = "*******";
+      field.classList.add("filled");
+    }
+
+    function resetFakeInput(field) {
+      field.textContent = field.dataset.placeholder;
+      field.classList.remove("filled");
+    }
+
+    nameField.addEventListener("click", () => fillStars(nameField));
+    emailField.addEventListener("click", () => fillStars(emailField));
+
+    // Конфетти
+    function fireConfetti() {
+      const colors = ["#ff5c7a", "#ffe66d", "#7cf29c", "#7ab6ff", "#ffffff"];
+
+      for (let i = 0; i < 80; i++) {
+        const conf = document.createElement("div");
+        conf.className = "confetti";
+        const size = 6 + Math.random() * 4;
+        conf.style.width = size + "px";
+        conf.style.height = size * 1.6 + "px";
+        conf.style.left = Math.random() * 100 + "vw";
+        conf.style.background =
+          colors[Math.floor(Math.random() * colors.length)];
+        conf.style.animationDelay = Math.random() * 0.6 + "s";
+        confettiContainer.appendChild(conf);
+
+        setTimeout(() => conf.remove(), 2600);
+      }
+    }
+
+    // Read more на втором экране
+    detailReadMoreBtn.addEventListener("click", () => {
+      fillStars(nameField);
+      fillStars(emailField);
+
+      detailReadMoreBtn.textContent = "✓";
+      detailReadMoreBtn.classList.add("success");
+
+      blurOverlay.style.display = "block";
+      checkmark.style.display = "block";
+
+      fireConfetti();
+
+      setTimeout(() => {
+        blurOverlay.style.display = "none";
+        checkmark.style.display = "none";
+      }, 2500);
+    });
+  </script>
+
+</body>
+</html>
